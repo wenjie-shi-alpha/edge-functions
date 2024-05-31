@@ -1,0 +1,11 @@
+   1–   4  edge/supabase/functions/_shared/cors.ts
+   5–  27  edge/supabase/functions/_shared/decode_api_key.ts
+  28– 112  edge/supabase/functions/_shared/generate_query.ts
+ 113– 171  edge/supabase/functions/_shared/generate_query_en.ts
+ 172– 200  edge/supabase/functions/_shared/supabase_auth.ts
+ 201– 250  edge/supabase/functions/_shared/supabase_function_log.ts
+ 251– 351  edge/supabase/functions/bigquery_search/index.ts
+ 352– 671  edge/supabase/functions/edu_search/index.ts
+ 672–1002  edge/supabase/functions/internal_search/index.ts
+1003–1108  edge/supabase/functions/internet_search/index.ts
+1109–1294  edge/supabase/functions/kg_generate/index.ts

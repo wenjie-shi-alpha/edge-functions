@@ -1,0 +1,15 @@
+{
+  "name": "edge-compat",
+  "private": true,
+  "dependencies": {
+    "@aws-sdk/credential-provider-node": "3.587.0",
+    "@google-cloud/bigquery": "7.7.0",
+    "@langchain/core": "0.2.5",
+    "@langchain/openai": "0.1.0",
+    "@opensearch-project/opensearch": "2.8.0",
+    "@pinecone-database/pinecone": "2.2.1",
+    "@supabase/supabase-js": "2.43.4",
+    "duck-duck-scrape": "2.2.5",
+    "@upstash/redis": "1.31.3"
+  }
+}
