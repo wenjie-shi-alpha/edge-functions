@@ -78,7 +78,6 @@ const chain = prompt.pipe(modelWithStructuredOutput);
 
 async function generateQuery(query: string) {
   const response = await chain.invoke({ input: query });
-  // console.log(response);
   return response as QueryResponse;
 }
 

@@ -13,7 +13,8 @@ const openai_chat_model = Deno.env.get('OPENAI_CHAT_MODEL') ?? '';
 
 const supabase_url = Deno.env.get('REMOTE_SUPABASE_URL') ?? Deno.env.get('SUPABASE_URL') ?? '';
 const supabase_publishable_key =
-  Deno.env.get('REMOTE_SUPABASE_PUBLISHABLE_KEY') ?? Deno.env.get('SUPABASE_PUBLISHABLE_KEY') ?? '';
+  Deno.env.get('REMOTE_SUPABASE_PUBLISHABLE_KEY') ??
+Deno.env.get('SUPABASE_PUBLISHABLE_KEY') ?? '';
 
 const model = new ChatOpenAI({
   model: openai_chat_model,
@@ -156,13 +157,12 @@ async function generateQuery(context: string, question: string) {
   const response = await chain.invoke({ context: context, topic: question });
   return response as QueryResponse;
 }
-// export default generateQuery;
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
-  // Get the session or user object
+
   const supabase = createClient(supabase_url, supabase_publishable_key);
   const authResponse = await supabaseAuth(
     supabase,

@@ -27,7 +27,8 @@ const opensearch_index_name = Deno.env.get('OPENSEARCH_EDU_INDEX_NAME') ?? '';
 
 const supabase_url = Deno.env.get('REMOTE_SUPABASE_URL') ?? Deno.env.get('SUPABASE_URL') ?? '';
 const supabase_publishable_key =
-  Deno.env.get('REMOTE_SUPABASE_PUBLISHABLE_KEY') ?? Deno.env.get('SUPABASE_PUBLISHABLE_KEY') ?? '';
+  Deno.env.get('REMOTE_SUPABASE_PUBLISHABLE_KEY') ??
+Deno.env.get('SUPABASE_PUBLISHABLE_KEY') ?? '';
 
 const redis_url = Deno.env.get('UPSTASH_REDIS_URL') ?? '';
 const redis_token = Deno.env.get('UPSTASH_REDIS_TOKEN') ?? '';
@@ -100,11 +101,7 @@ const search = async (
   extK: number,
   filter: FilterType,
 ) => {
-  // console.log(query, topK, filter);
-
   const searchVector = await openaiClient.embedQuery(semantic_query);
-
-  // console.log(filter);
 
   const body = {
     query: filter
@@ -127,10 +124,6 @@ const search = async (
         },
     size: topK,
   };
-  // console.log(filter.course);
-
-  // console.log(body.query.bool.filter);
-  // console.log(filterToPCQuery(filter));
 
   interface QueryOptions {
     vector: number[];
@@ -158,17 +151,6 @@ const search = async (
       body: body,
     }),
   ]);
-
-  // if (!pineconeResponse) {
-  //   console.error("Pinecone query response is empty.");
-  // }
-
-  // console.log(pineconeResponse);
-  // console.log(fulltextResponse.body.hits.hits);
-
-  // if (!pineconeResponse || !fulltextResponse) {
-  //   throw new Error("One or both of the search queries failed");
-  // }
 
   const id_set = new Set();
   const unique_docs = [];
@@ -205,8 +187,6 @@ const search = async (
     }
   }
 
-  // console.log(id_set);
-
   if (extK > 0) {
     const extend_ids = new Set();
     for (const id of id_set) {
@@ -230,10 +210,8 @@ const search = async (
     const filteredResponse = extFulltextResponse.body.docs.filter(
       (doc: { found: boolean }) => doc.found,
     );
-    // console.log(filteredResponse);
 
     for (const doc of filteredResponse) {
-      // console.log(filteredResponse);
       unique_docs.push({
         sort_id: parseInt(doc._id.match(/_(\d+)$/)?.[1] ?? '0', 10),
         id: doc._source.rec_id,
@@ -258,7 +236,6 @@ const search = async (
   for (const doc of unique_docs) {
     if (doc.id !== currentId) {
       if (currentGroup.length > 0) {
-        // Combine texts for the current group
         const combinedText = currentGroup.map((doc) => doc.text).join('\n');
         combinedDocs.push({
           ...currentGroup[0],
@@ -272,7 +249,6 @@ const search = async (
     }
   }
 
-  // Handle the last group
   if (currentGroup.length > 0) {
     const combinedText = currentGroup.map((doc) => doc.text).join('\n');
     combinedDocs.push({
@@ -301,7 +277,6 @@ Deno.serve(async (req) => {
   let password = req.headers.get('password') ?? '';
 
   const apiKey = req.headers.get('x-api-key') ?? '';
-  // console.log(apiKey);
 
   if (apiKey && (!email || !password)) {
     const credentials = decodeApiKey(apiKey);
@@ -317,25 +292,20 @@ Deno.serve(async (req) => {
     }
   }
 
-  // let first_login = false;
-
   if (!(await redis.exists(email))) {
     const authResponse = await supabaseAuth(supabase, email, password);
     if (authResponse.status !== 200) {
       return authResponse;
     } else {
       await redis.setex(email, 3600, '');
-      // first_login = true;
     }
   }
 
   const { query, filter, topK = 5, extK = 0 } = await req.json();
-  // console.log(query, filter);
 
   logInsert(email, Date.now(), 'edu_search', topK, extK);
 
   const res = await generateQuery(query);
-  // console.log(res);
   const result = await search(
     res.semantic_query,
     [...res.fulltext_query_chi_sim, ...res.fulltext_query_eng],
@@ -343,7 +313,6 @@ Deno.serve(async (req) => {
     extK,
     filter,
   );
-  // console.log(result);
 
   return new Response(JSON.stringify(result), {
     headers: { 'Content-Type': 'application/json' },
